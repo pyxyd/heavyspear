@@ -1,0 +1,22 @@
+{
+  "description": {
+    "translate": "enchantment.heavyspear.no_cooldown"
+  },
+  "supported_items": "#heavyspear:no_cooldown",
+  "primary_items": "#heavyspear:no_cooldown",
+  "weight": 8,
+  "max_level": 1,
+  "max_cost": {
+    "base": 30,
+    "per_level_above_first": 50
+  },
+  "min_cost": {
+    "base": 10,
+    "per_level_above_first": 50
+  },
+  "anvil_cost": 2,
+  "slots": [
+    "any"
+  ],
+  "exclusive_set": []
+}

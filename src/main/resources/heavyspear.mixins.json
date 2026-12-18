@@ -3,7 +3,7 @@
   "package": "net.minecraft.heavyspear.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "SpearNoCooldownMixin"
+    "NoCooldownEnchantmentMixin"
   ],
   "client": [],
   "injectors": {
