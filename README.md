@@ -9,6 +9,7 @@ Fork of [lyingice/heavyspear](https://github.com/lyingice/heavyspear)，在 **Mi
 - **按仰角衰减速度**：3 级时速度为 `1.95 - 仰角 / 150`（平视 1.95，垂直 1.35），其他等级按等级等比缩放。
 - **向上戳刺耐久倍率**：`max(1, floor(仰角 / 25))` 倍，作用于这次攻击原本消耗的耐久。
 - **向下保持原本突进**：向下戳刺只推水平（Y=0），不做仰角减速/向上耐久倍率。
+- **戳刺无冷却**：主手拿着长矛时取消攻击冷却，左键可以连续戳刺，不再等待攻击速度恢复。
 - **鞘翅加速 HUD**：滑翔中检测速度增量（突进/烟花/其它飞行模组），右上角显示倒计时；`Right Shift` 拖动调整位置，`Right Shift + Right Ctrl` 重置到右上角。
 - **中英文本地化**：`assets/heavyspear/lang/zh_cn.json` / `en_us.json`。
 
@@ -40,6 +41,35 @@ accelThreshold=0.5
 - `offsetX` / `offsetY`：距屏幕右/上边缘的 GUI 像素；拖动 HUD 会自动写入。
 - `windowTicks`：检测到加速后的显示窗口（40 = 2 秒）。
 - `accelThreshold`：每 tick 速度增量阈值；越低越灵敏。
+
+## 戳刺无冷却的实现
+
+Spear Core 用 `Player#getAttackStrengthScale(0.0F)` 判断戳刺能否出手：
+客户端 `SpearCooldownAttackMixin` 在冷却中直接取消左键，服务端 `SpearItem#canPlayerPerformStab` 也会拒绝。
+
+本 fork 新增 `src/main/java/net/minecraft/heavyspear/mixin/SpearNoCooldownMixin.java`，
+在主手拿着长矛（含重矛）时把该查询固定为 `1.0F`：
+
+```java
+@Mixin(Player.class)
+public class SpearNoCooldownMixin {
+    @Inject(method = "getAttackStrengthScale", at = @At("HEAD"), cancellable = true)
+    private void heavyspear$noStabCooldown(float baseValue, CallbackInfoReturnable<Float> cir) {
+        if (baseValue > 0.0F) {
+            return;   // 只改“是否可攻击”的查询
+        }
+        Player self = (Player)(Object)this;
+        if (self.getMainHandItem().getItem() instanceof SpearItem) {
+            cir.setReturnValue(1.0F);
+        }
+    }
+}
+```
+
+只影响 `baseValue <= 0` 的查询：伤害倍率（`0.5F`）和挥手动画（`1.0F`）保持原版表现。
+每个目标仍有 Spear Core 自带的接触冷却（`getContactCooldownTicks()`），本 fork 没有改这一项。
+
+想恢复冷却：把 `src/main/resources/heavyspear.mixins.json` 里的 `SpearNoCooldownMixin` 一行删掉即可。
 
 ## 说明
 

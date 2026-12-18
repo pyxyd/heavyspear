@@ -2,7 +2,9 @@
   "required": true,
   "package": "net.minecraft.heavyspear.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": [],
+  "mixins": [
+    "SpearNoCooldownMixin"
+  ],
   "client": [],
   "injectors": {
     "defaultRequire": 1
